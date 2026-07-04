@@ -1,23 +1,20 @@
 [build]
   base    = "apps/web"
-  command = "pnpm install && pnpm exec vite build"
+  command = "pnpm install && ./node_modules/.bin/vite build"
   publish = "dist"
 
-# Proxy /api/* → Railway API
 [[redirects]]
   from   = "/api/*"
   to     = "https://visil-receitas-production.up.railway.app/:splat"
   status = 200
   force  = true
 
-# Proxy /uploads/* → Railway (imagens de receitas)
 [[redirects]]
   from   = "/uploads/*"
   to     = "https://visil-receitas-production.up.railway.app/uploads/:splat"
   status = 200
   force  = true
 
-# SPA — todas as rotas vao para index.html
 [[redirects]]
   from   = "/*"
   to     = "/index.html"
