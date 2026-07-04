@@ -1,0 +1,24 @@
+[build]
+  base    = "apps/web"
+  command = "pnpm install && pnpm build"
+  publish = "dist"
+
+# Proxy /api/* → Railway API (sem expor a URL da API no frontend)
+[[redirects]]
+  from   = "/api/*"
+  to     = "https://visil-receitas-production.up.railway.app/:splat"
+  status = 200
+  force  = true
+
+# Proxy /uploads/* → Railway (para imagens de receitas)
+[[redirects]]
+  from   = "/uploads/*"
+  to     = "https://visil-receitas-production.up.railway.app/uploads/:splat"
+  status = 200
+  force  = true
+
+# SPA — todas as rotas vao para index.html (necessario para Vue Router)
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

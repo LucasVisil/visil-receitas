@@ -1,0 +1,8 @@
+cd C:\Visil\visil-receitas\apps\api
+pnpm dev
+
+cd C:\Visil\visil-receitas\apps\web
+pnpm dev
+
+quero que apareça no menu o campo administração para levar até "/admin", para o admin consultoriadolucas@gmail.com
+quero que apareça no menu contribuir para levar até "/contribuir"

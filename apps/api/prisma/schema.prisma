@@ -1,0 +1,382 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  BLOCKED
+}
+
+enum RecipeDifficulty {
+  FACIL
+  MEDIO
+  DIFICIL
+}
+
+enum RecipeStatus {
+  PENDENTE
+  APROVADA
+  REPROVADA
+  EM_PROMOCAO
+}
+
+enum AccessType {
+  GRATIS
+  AVULSO
+  PACOTE
+  ASSINATURA
+  CREDITO
+}
+
+enum OrderType {
+  AVULSO
+  PACOTE_PRATICO
+  PACOTE_PREMIUM
+  ASSINATURA
+}
+
+enum OrderStatus {
+  PENDENTE
+  PAGO
+  EXPIRADO
+  ESTORNADO
+}
+
+enum PaymentMethod {
+  PIX
+  CARTAO
+}
+
+enum PaymentStatus {
+  PENDENTE
+  PAGO
+  RECUSADO
+  ESTORNADO
+}
+
+enum SubscriptionStatus {
+  ATIVO
+  CANCELADO
+  EXPIRADO
+}
+
+enum InviteStatus {
+  PENDENTE
+  ACEITO
+  EXPIRADO
+}
+
+enum CreditTransactionType {
+  GANHO_RECEITA
+  GANHO_CONVITE
+  USADO_DESBLOQUEIO
+}
+
+enum ModerationLayer {
+  CAMADA_1
+  CAMADA_2
+}
+
+enum PromotionType {
+  TOP_ACESSADAS
+  MANUAL
+}
+
+model User {
+  id            String     @id @default(cuid())
+  nome          String
+  email         String     @unique
+  googleId      String?    @unique @map("google_id")
+  role          UserRole   @default(USER)
+  status        UserStatus @default(PENDING)
+  creditosSaldo Int        @default(0) @map("creditos_saldo")
+  diasGratisAte DateTime?  @map("dias_gratis_ate")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  subscriptions      Subscription[]
+  invitesSent        Invite[]
+  recipes            Recipe[]
+  userRecipeAccess   UserRecipeAccess[]
+  orders             Order[]
+  payments           Payment[]
+  creditTransactions CreditTransaction[]
+  favorites          Favorite[]
+  comments           Comment[]
+  blogPosts          BlogPost[]
+
+  @@map("users")
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  userId         String             @map("user_id")
+  valor          Decimal            @db.Decimal(10, 2)
+  status         SubscriptionStatus @default(ATIVO)
+  dataInicio     DateTime           @map("data_inicio")
+  dataVencimento DateTime           @map("data_vencimento")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("subscriptions")
+}
+
+model Invite {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  codigo         String       @unique
+  emailConvidado String?      @map("email_convidado")
+  status         InviteStatus @default(PENDENTE)
+  diasBonus      Int          @default(5) @map("dias_bonus")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  user               User                @relation(fields: [userId], references: [id])
+  creditTransactions CreditTransaction[]
+
+  @@map("invites")
+}
+
+model RecipeCategory {
+  id        String   @id @default(cuid())
+  nome      String
+  descricao String?  @db.Text
+  fotoUrl   String?  @map("foto_url")
+  slug      String   @unique
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  recipes Recipe[]
+
+  @@map("recipe_categories")
+}
+
+model Recipe {
+  id                 String           @id @default(cuid())
+  userId             String           @map("user_id")
+  categoryId         String           @map("category_id")
+  nome               String
+  slug               String           @unique
+  descricaoCurta     String           @db.Text @map("descricao_curta")
+  porcoes            Int
+  dificuldade        RecipeDifficulty @default(FACIL)
+  tempoPreparo       Int              @map("tempo_preparo_minutos")
+  temperatura        String?
+  pontoCura          String?          @map("ponto_cura")
+  custoEstimado      Decimal?         @db.Decimal(10, 2) @map("custo_estimado")
+  precoVendaSugerido Decimal?         @db.Decimal(10, 2) @map("preco_venda_sugerido")
+  lucroEstimado      Decimal?         @db.Decimal(10, 2) @map("lucro_estimado")
+  dicasVenda         String?          @db.Text @map("dicas_venda")
+  fotoUrl            String?          @map("foto_url")
+  pdfUrl             String?          @map("pdf_url")
+  status             RecipeStatus     @default(PENDENTE)
+  motivoReprovacao   String?          @db.Text @map("motivo_reprovacao")
+  totalAcessos       Int              @default(0) @map("total_acessos")
+  totalDesbloqueios  Int              @default(0) @map("total_desbloqueios")
+  gratuita           Boolean          @default(false)
+  gratuitaAte        DateTime?        @map("gratuita_ate")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  user               User               @relation(fields: [userId], references: [id])
+  category           RecipeCategory     @relation(fields: [categoryId], references: [id])
+  ingredients        RecipeIngredient[]
+  steps              RecipeStep[]
+  userAccess         UserRecipeAccess[]
+  favorites          Favorite[]
+  comments           Comment[]
+  moderationLogs     ModerationLog[]
+  creditTransactions CreditTransaction[]
+
+  @@map("recipes")
+}
+
+model RecipeIngredient {
+  id         String   @id @default(cuid())
+  recipeId   String   @map("recipe_id")
+  ordem      Int
+  quantidade String
+  unidade    String
+  nome       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("recipe_ingredients")
+}
+
+model RecipeStep {
+  id           String   @id @default(cuid())
+  recipeId     String   @map("recipe_id")
+  ordem        Int
+  titulo       String
+  descricao    String   @db.Text
+  tempoMinutos Int?     @map("tempo_minutos")
+  temperatura  String?
+  dica         String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("recipe_steps")
+}
+
+model UserRecipeAccess {
+  id         String     @id @default(cuid())
+  userId     String     @map("user_id")
+  recipeId   String     @map("recipe_id")
+  tipoAcesso AccessType @map("tipo_acesso")
+  orderId    String?    @map("order_id")
+  expiraEm   DateTime?  @map("expira_em")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  recipe Recipe @relation(fields: [recipeId], references: [id])
+  order  Order? @relation(fields: [orderId], references: [id])
+
+  @@unique([userId, recipeId])
+  @@map("user_recipe_access")
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  userId              String      @map("user_id")
+  tipo                OrderType
+  valor               Decimal     @db.Decimal(10, 2)
+  status              OrderStatus @default(PENDENTE)
+  receitasDisponiveis Int         @default(0) @map("receitas_disponiveis")
+  validadeDias        Int?        @map("validade_dias")
+  expiraEm            DateTime?   @map("expira_em")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  updatedAt           DateTime    @updatedAt @map("updated_at")
+
+  user             User               @relation(fields: [userId], references: [id])
+  payments         Payment[]
+  userRecipeAccess UserRecipeAccess[]
+
+  @@map("orders")
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  orderId      String        @map("order_id")
+  userId       String        @map("user_id")
+  metodo       PaymentMethod
+  valor        Decimal       @db.Decimal(10, 2)
+  status       PaymentStatus @default(PENDENTE)
+  mpPaymentId  String?       @map("mp_payment_id")
+  mpQrCode     String?       @db.Text @map("mp_qr_code")
+  mpQrCodeText String?       @db.Text @map("mp_qr_code_text")
+  expiraEm     DateTime?     @map("expira_em")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@map("payments")
+}
+
+model CreditTransaction {
+  id         String                @id @default(cuid())
+  userId     String                @map("user_id")
+  tipo       CreditTransactionType
+  quantidade Int
+  recipeId   String?               @map("recipe_id")
+  inviteId   String?               @map("invite_id")
+  descricao  String
+  createdAt  DateTime              @default(now()) @map("created_at")
+
+  user   User    @relation(fields: [userId], references: [id])
+  recipe Recipe? @relation(fields: [recipeId], references: [id])
+  invite Invite? @relation(fields: [inviteId], references: [id])
+
+  @@map("credit_transactions")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  recipeId  String   @map("recipe_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  recipe Recipe @relation(fields: [recipeId], references: [id])
+
+  @@unique([userId, recipeId])
+  @@map("favorites")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  recipeId  String   @map("recipe_id")
+  texto     String   @db.Text
+  avaliacao Int      @db.TinyInt
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id])
+  recipe Recipe @relation(fields: [recipeId], references: [id])
+
+  @@map("comments")
+}
+
+model Promotion {
+  id                 String        @id @default(cuid())
+  nome               String
+  descricao          String?       @db.Text
+  tipo               PromotionType @default(TOP_ACESSADAS)
+  quantidadeReceitas Int           @map("quantidade_receitas")
+  dataInicio         DateTime      @map("data_inicio")
+  dataFim            DateTime      @map("data_fim")
+  ativo              Boolean       @default(true)
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  @@map("promotions")
+}
+
+model BlogPost {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  titulo    String
+  slug      String   @unique
+  conteudo  String   @db.LongText
+  fotoUrl   String?  @map("foto_url")
+  publicado Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("blog_posts")
+}
+
+model ModerationLog {
+  id        String          @id @default(cuid())
+  recipeId  String          @map("recipe_id")
+  motivo    String          @db.Text
+  camada    ModerationLayer
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  recipe Recipe @relation(fields: [recipeId], references: [id])
+
+  @@map("moderation_logs")
+}
