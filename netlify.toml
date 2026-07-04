@@ -1,5 +1,5 @@
 [build]
-  command = "pnpm install && cd apps/web && npx vite build"
+  command = "pnpm install && pnpm --dir apps/web exec vite build"
   publish = "apps/web/dist"
 
 [[redirects]]
