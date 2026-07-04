@@ -1,7 +1,6 @@
 [build]
-  base    = "apps/web"
-  command = "pnpm install && ./node_modules/.bin/vite build"
-  publish = "dist"
+  command = "pnpm install && cd apps/web && npx vite build"
+  publish = "apps/web/dist"
 
 [[redirects]]
   from   = "/api/*"
