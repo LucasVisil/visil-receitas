@@ -1,5 +1,5 @@
 [build]
-  command = "pnpm install && pnpm --dir apps/web exec vite build"
+  command = "pnpm install --no-frozen-lockfile && pnpm --filter web build"
   publish = "apps/web/dist"
 
 [[redirects]]
