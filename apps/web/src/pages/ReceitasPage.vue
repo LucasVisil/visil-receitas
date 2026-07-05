@@ -43,14 +43,14 @@
       >
         <!-- Imagem -->
         <div class="h-40 bg-gradient-to-br from-cyan-100 to-blue-100 flex items-center justify-center">
-          <img v-if="receita.fotoUrl" :src="fixImageUrl(receita.fotoUrl)" :alt="receita.nome" class="w-full h-full object-cover" />
+          <img v-if="receita.fotoUrl" :src="receita.fotoUrl" :alt="receita.nome" class="w-full h-full object-cover" />
           <span v-else class="text-5xl">🍳</span>
         </div>
 
         <div class="p-4">
           <!-- Badge categoria -->
           <span class="text-xs font-medium text-blue-700 bg-cyan-50 px-2 py-1 rounded-full">
-            {{ receita.category.nome }}
+            {{ receita.category?.nome }}
           </span>
 
           <h3 class="font-bold text-gray-800 mt-2 mb-1 line-clamp-2 text-sm">{{ receita.nome }}</h3>
@@ -91,7 +91,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
 import axios from 'axios'
-import { fixImageUrl } from '@/utils/image'
 
 const receitas = ref<any[]>([])
 const categorias = ref<any[]>([])
@@ -104,7 +103,7 @@ const totalPages = ref(1)
 
 async function carregarCategorias() {
   const { data } = await axios.get('/api/categorias')
-  categorias.value = data.categorias
+  categorias.value = data.categorias ?? []
 }
 
 async function carregarReceitas() {
@@ -118,8 +117,8 @@ async function carregarReceitas() {
         dificuldade: dificuldadeFiltro.value || undefined,
       },
     })
-    receitas.value = data.receitas
-    totalPages.value = data.totalPages
+    receitas.value = data.receitas ?? []
+    totalPages.value = data.totalPages ?? 1
   } finally {
     loading.value = false
   }
