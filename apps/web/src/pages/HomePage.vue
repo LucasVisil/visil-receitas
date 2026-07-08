@@ -8,7 +8,7 @@
         <p class="text-xl text-cyan-100 mb-8">
           Receitas organizadas com custo estimado, preco de venda e dicas de lucro.
         </p>
-        <a href="/api/auth/google" class="bg-white text-blue-700 font-bold px-8 py-3 rounded-full hover:bg-cyan-50 transition-colors inline-block">
+        <a :href="googleAuthUrl" class="bg-white text-blue-700 font-bold px-8 py-3 rounded-full hover:bg-cyan-50 transition-colors inline-block">
           Comecar gratis — 5 receitas
         </a>
       </div>
@@ -34,3 +34,8 @@
     </section>
   </div>
 </template>
+
+<script setup lang="ts">
+import { GOOGLE_AUTH_URL } from '@/config/auth'
+const googleAuthUrl = GOOGLE_AUTH_URL
+</script>

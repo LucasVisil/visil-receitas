@@ -45,7 +45,7 @@
             </template>
             <template v-else>
               <a
-                href="/api/auth/google"
+                :href="googleAuthUrl"
                 class="bg-gradient-to-r from-cyan-400 to-blue-600 text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity font-medium text-sm"
               >
                 Entrar com Google
@@ -59,18 +59,9 @@
             class="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-lg hover:bg-white/10 transition-colors gap-1.5"
             aria-label="Menu"
           >
-            <span
-              class="block w-6 h-0.5 bg-gray-300 transition-all duration-300"
-              :class="menuAberto ? 'rotate-45 translate-y-2' : ''"
-            ></span>
-            <span
-              class="block w-6 h-0.5 bg-gray-300 transition-all duration-300"
-              :class="menuAberto ? 'opacity-0' : ''"
-            ></span>
-            <span
-              class="block w-6 h-0.5 bg-gray-300 transition-all duration-300"
-              :class="menuAberto ? '-rotate-45 -translate-y-2' : ''"
-            ></span>
+            <span class="block w-6 h-0.5 bg-gray-300 transition-all duration-300" :class="menuAberto ? 'rotate-45 translate-y-2' : ''"></span>
+            <span class="block w-6 h-0.5 bg-gray-300 transition-all duration-300" :class="menuAberto ? 'opacity-0' : ''"></span>
+            <span class="block w-6 h-0.5 bg-gray-300 transition-all duration-300" :class="menuAberto ? '-rotate-45 -translate-y-2' : ''"></span>
           </button>
 
         </div>
@@ -87,76 +78,30 @@
       >
         <div v-if="menuAberto" class="md:hidden border-t border-gray-800 bg-[#0a0a0f]">
           <nav class="px-4 py-4 flex flex-col gap-1">
-
-            <router-link
-              to="/receitas"
-              @click="fecharMenu"
-              class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors"
-            >
-              Receitas
-            </router-link>
-            <router-link
-              to="/planos"
-              @click="fecharMenu"
-              class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors"
-            >
-              Planos
-            </router-link>
+            <router-link to="/receitas" @click="fecharMenu" class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors">Receitas</router-link>
+            <router-link to="/planos"   @click="fecharMenu" class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors">Planos</router-link>
 
             <template v-if="authStore.isAuthenticated">
               <div class="border-t border-gray-800 my-2"></div>
-              <router-link
-                to="/minha-biblioteca"
-                @click="fecharMenu"
-                class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors"
-              >
-                Minha Biblioteca
-              </router-link>
-              <router-link
-                to="/minha-conta"
-                @click="fecharMenu"
-                class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors"
-              >
-                Minha Conta
-              </router-link>
-              <router-link
-                v-if="authStore.isAdmin"
-                to="/admin"
-                @click="fecharMenu"
-                class="text-cyan-400 hover:text-cyan-300 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors"
-              >
-                Administracao
-              </router-link>
+              <router-link to="/minha-biblioteca" @click="fecharMenu" class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors">Minha Biblioteca</router-link>
+              <router-link to="/minha-conta"      @click="fecharMenu" class="text-gray-300 hover:text-cyan-400 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors">Minha Conta</router-link>
+              <router-link v-if="authStore.isAdmin" to="/admin" @click="fecharMenu" class="text-cyan-400 hover:text-cyan-300 font-medium py-3 px-3 rounded-lg hover:bg-white/5 transition-colors">Administracao</router-link>
               <div class="border-t border-gray-800 my-2"></div>
-              <button
-                @click="authStore.logout(); fecharMenu()"
-                class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm"
-              >
-                Sair
-              </button>
+              <button @click="authStore.logout(); fecharMenu()" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm">Sair</button>
             </template>
 
             <template v-else>
               <div class="border-t border-gray-800 my-2"></div>
-              <a
-                href="/api/auth/google"
-                class="block w-full text-center bg-gradient-to-r from-cyan-400 to-blue-600 text-white py-3 rounded-lg hover:opacity-90 transition-opacity font-medium text-sm"
-              >
+              <a :href="googleAuthUrl" class="block w-full text-center bg-gradient-to-r from-cyan-400 to-blue-600 text-white py-3 rounded-lg hover:opacity-90 transition-opacity font-medium text-sm">
                 Entrar com Google
               </a>
             </template>
-
           </nav>
         </div>
       </transition>
     </header>
 
-    <!-- Overlay fecha o menu ao clicar fora -->
-    <div
-      v-if="menuAberto"
-      class="fixed inset-0 z-40 md:hidden"
-      @click="fecharMenu"
-    ></div>
+    <div v-if="menuAberto" class="fixed inset-0 z-40 md:hidden" @click="fecharMenu"></div>
 
     <main class="flex-1">
       <router-view />
@@ -174,9 +119,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { GOOGLE_AUTH_URL } from '@/config/auth'
 
 const authStore  = useAuthStore()
 const menuAberto = ref(false)
+const googleAuthUrl = GOOGLE_AUTH_URL
 
 function fecharMenu() {
   menuAberto.value = false
