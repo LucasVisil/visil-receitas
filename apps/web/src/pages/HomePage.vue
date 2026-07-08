@@ -8,12 +8,11 @@
         <p class="text-xl text-cyan-100 mb-8">
           Receitas organizadas com custo estimado, preco de venda e dicas de lucro.
         </p>
-        <a href="http://localhost:3333/auth/google" class="bg-white text-blue-700 font-bold px-8 py-3 rounded-full hover:bg-cyan-50 transition-colors inline-block">
+        <a href="/api/auth/google" class="bg-white text-blue-700 font-bold px-8 py-3 rounded-full hover:bg-cyan-50 transition-colors inline-block">
           Comecar gratis — 5 receitas
         </a>
       </div>
     </section>
-
     <section class="py-16 px-4">
       <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 text-center">
         <div class="p-6">
