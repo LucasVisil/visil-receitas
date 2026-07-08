@@ -170,13 +170,14 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { GOOGLE_AUTH_URL } from '@/config/auth'
 
 const router    = useRouter()
 const authStore = useAuthStore()
 
 function irParaCheckout(plano: string) {
   if (!authStore.user) {
-    window.location.href = '/api/auth/google'
+    window.location.href = GOOGLE_AUTH_URL
     return
   }
   router.push(`/checkout?plano=${plano}`)
