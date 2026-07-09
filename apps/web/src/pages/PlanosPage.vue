@@ -176,7 +176,7 @@ const router    = useRouter()
 const authStore = useAuthStore()
 
 function irParaCheckout(plano: string) {
-  if (!authStore.user) {
+  if (!authStore.isAuthenticated) {
     window.location.href = GOOGLE_AUTH_URL
     return
   }
