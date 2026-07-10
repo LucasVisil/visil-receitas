@@ -13,12 +13,12 @@
     </div>
 
     <!-- Nao logado -->
-    <div v-else-if="!authStore.user" class="text-center py-16">
+    <div v-else-if="!authStore.isAuthenticated" class="text-center py-16">
       <div class="text-6xl mb-4">🔒</div>
       <h2 class="text-xl font-bold text-gray-800 mb-2">Faca login para ver sua biblioteca</h2>
       <p class="text-gray-500 mb-6">Suas receitas desbloqueadas ficam salvas na sua conta.</p>
       <a
-        href="/api/auth/google"
+        :href="GOOGLE_AUTH_URL"
         class="bg-gradient-to-r from-cyan-400 to-blue-600 text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity font-medium inline-block"
       >
         Entrar com Google
@@ -29,7 +29,6 @@
 
       <!-- Cards de resumo -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <!-- Receitas gratis usadas -->
         <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
           <p class="text-2xl font-bold text-green-700">{{ receitasGratisUsadas }}/5</p>
           <p class="text-xs text-green-600 mt-1">Receitas gratis usadas</p>
@@ -41,24 +40,19 @@
           </div>
         </div>
 
-        <!-- Total desbloqueado -->
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
           <p class="text-2xl font-bold text-blue-700">{{ receitas.length }}</p>
           <p class="text-xs text-blue-600 mt-1">Total desbloqueado</p>
         </div>
 
-        <!-- Creditos -->
         <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-center">
           <p class="text-2xl font-bold text-yellow-700">{{ creditosSaldo }}</p>
           <p class="text-xs text-yellow-600 mt-1">Creditos disponiveis</p>
         </div>
 
-        <!-- Acesso total -->
         <div
           class="rounded-xl p-4 text-center border"
-          :class="temAcessoTotal
-            ? 'bg-purple-50 border-purple-200'
-            : 'bg-gray-50 border-gray-200'"
+          :class="temAcessoTotal ? 'bg-purple-50 border-purple-200' : 'bg-gray-50 border-gray-200'"
         >
           <p class="text-2xl font-bold" :class="temAcessoTotal ? 'text-purple-700' : 'text-gray-400'">
             {{ temAcessoTotal ? '✓' : '—' }}
@@ -85,13 +79,10 @@
 
       <!-- Grid de receitas -->
       <div v-else>
-        <!-- Filtro rapido por tipo -->
         <div class="flex gap-2 flex-wrap mb-6">
           <button
             @click="filtroAtivo = ''"
-            :class="filtroAtivo === ''
-              ? 'bg-gray-800 text-white'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
+            :class="filtroAtivo === '' ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
             class="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
           >
             Todas ({{ receitas.length }})
@@ -100,9 +91,7 @@
             v-for="tipo in tiposDisponiveis"
             :key="tipo"
             @click="filtroAtivo = tipo"
-            :class="filtroAtivo === tipo
-              ? 'text-white ' + badgeBg(tipo)
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
+            :class="filtroAtivo === tipo ? 'text-white ' + badgeBg(tipo) : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
             class="px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
           >
             {{ badgeLabel(tipo) }} ({{ contarPorTipo(tipo) }})
@@ -121,13 +110,12 @@
             <div class="bg-gradient-to-br from-cyan-50 to-blue-50 h-40 flex items-center justify-center overflow-hidden relative">
               <img
                 v-if="r.fotoUrl"
-                :src="r.fotoUrl"
+                :src="fixImageUrl(r.fotoUrl)"
                 :alt="r.nome"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
               <span v-else class="text-5xl">🍳</span>
 
-              <!-- Badge tipo de acesso -->
               <span
                 class="absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full text-white"
                 :class="badgeBg(r.tipoAcesso)"
@@ -136,7 +124,6 @@
               </span>
             </div>
 
-            <!-- Info -->
             <div class="p-4">
               <p class="text-xs text-gray-400 mb-1">{{ r.category?.nome }}</p>
               <h3 class="font-bold text-gray-800 mb-1 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
@@ -150,7 +137,6 @@
                 <span>{{ dificuldadeLabel(r.dificuldade) }}</span>
               </div>
 
-              <!-- Custo / Lucro se disponivel -->
               <div v-if="r.custoEstimado || r.lucroEstimado" class="flex gap-2 mt-3 pt-3 border-t">
                 <span v-if="r.custoEstimado" class="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded">
                   Custo R${{ Number(r.custoEstimado).toFixed(2) }}
@@ -160,7 +146,6 @@
                 </span>
               </div>
 
-              <!-- Expiracao se houver -->
               <p v-if="r.expiraEm" class="text-xs text-orange-500 mt-2">
                 Expira em {{ formatarData(r.expiraEm) }}
               </p>
@@ -168,7 +153,6 @@
           </router-link>
         </div>
 
-        <!-- CTA para mais receitas -->
         <div v-if="gratisDisponiveis > 0" class="mt-8 text-center bg-green-50 border border-green-200 rounded-xl p-6">
           <p class="text-green-800 font-medium mb-1">
             Voce ainda tem {{ gratisDisponiveis }} receita(s) gratis disponiveis!
@@ -191,6 +175,8 @@
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
+import { fixImageUrl } from '@/utils/image'
+import { GOOGLE_AUTH_URL } from '@/config/auth'
 
 const authStore = useAuthStore()
 
@@ -202,7 +188,6 @@ const creditosSaldo        = ref(0)
 const loading              = ref(true)
 const filtroAtivo          = ref('')
 
-// Tipos de acesso que o usuario possui (para filtros)
 const tiposDisponiveis = computed(() => {
   const tipos = new Set(receitas.value.map((r: any) => r.tipoAcesso))
   return [...tipos]
@@ -224,32 +209,24 @@ function dificuldadeLabel(d: string) {
 
 function badgeLabel(tipo: string) {
   return ({
-    GRATIS:     'Gratis',
-    AVULSO:     'Avulso',
-    PACOTE:     'Pacote',
-    ASSINATURA: 'Assinatura',
-    CREDITO:    'Credito',
+    GRATIS: 'Gratis', AVULSO: 'Avulso', PACOTE: 'Pacote',
+    ASSINATURA: 'Assinatura', CREDITO: 'Credito',
   } as Record<string, string>)[tipo] ?? tipo
 }
 
 function badgeBg(tipo: string) {
   return ({
-    GRATIS:     'bg-green-500',
-    AVULSO:     'bg-blue-500',
-    PACOTE:     'bg-cyan-500',
-    ASSINATURA: 'bg-purple-500',
-    CREDITO:    'bg-yellow-500',
+    GRATIS: 'bg-green-500', AVULSO: 'bg-blue-500', PACOTE: 'bg-cyan-500',
+    ASSINATURA: 'bg-purple-500', CREDITO: 'bg-yellow-500',
   } as Record<string, string>)[tipo] ?? 'bg-gray-500'
 }
 
 function formatarData(iso: string) {
-  return new Date(iso).toLocaleDateString('pt-BR', {
-    day: '2-digit', month: '2-digit', year: 'numeric'
-  })
+  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 onMounted(async () => {
-  if (!authStore.user) {
+  if (!authStore.isAuthenticated) {
     loading.value = false
     return
   }
@@ -261,7 +238,7 @@ onMounted(async () => {
     temAcessoTotal.value       = data.temAcessoTotal
     creditosSaldo.value        = data.creditosSaldo
   } catch {
-    // silently fail — authStore ja cuida de 401
+    // silently fail
   } finally {
     loading.value = false
   }
