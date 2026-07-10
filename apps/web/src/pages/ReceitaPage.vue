@@ -3,14 +3,14 @@
 
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-16">
-      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600"></div>
+      <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-500"></div>
     </div>
 
     <div v-else-if="receita">
 
       <!-- Header -->
       <div class="mb-6">
-        <router-link to="/receitas" class="text-red-600 text-sm hover:underline mb-4 inline-block">
+        <router-link to="/receitas" class="text-blue-600 text-sm hover:underline mb-4 inline-block">
           &larr; Voltar para receitas
         </router-link>
 
@@ -50,10 +50,10 @@
 
       <!-- Imagem -->
       <div class="relative mb-8">
-        <div class="bg-gradient-to-br from-red-100 to-orange-100 rounded-xl flex items-center justify-center overflow-hidden">
+        <div class="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl flex items-center justify-center overflow-hidden">
           <img
             v-if="receita.fotoUrl"
-            :src="receita.fotoUrl"
+            :src="fixImageUrl(receita.fotoUrl)"
             :alt="receita.nome"
             class="w-full max-h-96 object-contain rounded-xl"
           />
@@ -105,7 +105,7 @@
             :key="ing.id"
             class="flex items-center gap-2 text-gray-700"
           >
-            <span class="w-2 h-2 bg-red-400 rounded-full flex-shrink-0"></span>
+            <span class="w-2 h-2 bg-cyan-400 rounded-full flex-shrink-0"></span>
             <span class="font-medium">{{ ing.quantidade }} {{ ing.unidade }}</span>
             <span>de {{ ing.nome }}</span>
           </li>
@@ -123,7 +123,7 @@
             :key="step.id"
             class="flex gap-4 mb-5"
           >
-            <div class="w-8 h-8 bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+            <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
               {{ (index as number) + 1 }}
             </div>
             <div class="flex-1">
@@ -143,13 +143,13 @@
           <div class="text-5xl mb-4">🔒</div>
 
           <!-- Caso 1: Nao esta logado -->
-          <template v-if="!authStore.user">
+          <template v-if="!authStore.isAuthenticated">
             <h3 class="text-lg font-bold text-gray-800 mb-2">Faca login para desbloquear</h3>
             <p class="text-gray-500 mb-1">Cadastre-se gratis e escolha</p>
             <p class="text-gray-500 mb-5"><strong>5 receitas completas permanentes</strong> sem pagar nada.</p>
             <a
-              href="/api/auth/google"
-              class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors inline-block font-medium"
+              :href="GOOGLE_AUTH_URL"
+              class="bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity inline-block font-medium"
             >
               Entrar com Google — e gratis
             </a>
@@ -173,7 +173,7 @@
             <p v-if="erroEscolha" class="text-red-500 text-sm mt-4">{{ erroEscolha }}</p>
             <p class="text-xs text-gray-400 mt-4">
               Quer acesso ilimitado?
-              <router-link to="/planos" class="text-red-600 hover:underline">Ver planos</router-link>
+              <router-link to="/planos" class="text-blue-600 hover:underline">Ver planos</router-link>
             </p>
           </template>
 
@@ -210,7 +210,7 @@
             <p class="text-xs text-gray-400 mb-4">A partir de R$2,00 por receita</p>
             <router-link
               to="/planos"
-              class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors inline-block font-semibold"
+              class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors inline-block font-semibold"
             >
               Ver planos e precos
             </router-link>
@@ -262,6 +262,8 @@ import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
 import UploadFotoReceita from '@/components/UploadFotoReceita.vue'
+import { fixImageUrl } from '@/utils/image'
+import { GOOGLE_AUTH_URL } from '@/config/auth'
 
 const route     = useRoute()
 const authStore = useAuthStore()
