@@ -37,6 +37,7 @@ export const buildApp = async () => {
   await app.register(cors, {
     origin:      process.env.FRONTEND_URL ?? 'http://localhost:5174',
     credentials: true,
+    methods:     ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   })
 
   await app.register(jwt, {

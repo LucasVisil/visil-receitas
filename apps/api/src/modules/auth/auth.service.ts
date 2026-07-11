@@ -37,11 +37,11 @@ export const authService = {
         nome: googleUser.name,
       },
       create: {
-        email: googleUser.email,
+        email:    googleUser.email,
         googleId: googleUser.id,
-        nome: googleUser.name,
-        role: 'USER',
-        status: 'PENDING',
+        nome:     googleUser.name,
+        role:     'USER',
+        status:   'ACTIVE',   // novos usuarios ja entram como ACTIVE
       },
     })
 
