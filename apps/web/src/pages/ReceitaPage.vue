@@ -181,8 +181,8 @@
           <template v-else>
             <h3 class="text-lg font-bold text-gray-800 mb-3">Voce ja usou suas 5 receitas gratis</h3>
 
-            <!-- Tem creditos -->
-            <div v-if="creditosSaldo > 0" class="mb-6 bg-purple-50 border border-purple-200 rounded-xl p-5">
+            <!-- Opcao 1: Tem creditos -->
+            <div v-if="creditosSaldo > 0" class="mb-4 bg-purple-50 border border-purple-200 rounded-xl p-5">
               <p class="text-sm font-medium text-purple-800 mb-1">
                 Voce tem <strong>{{ creditosSaldo }} credito(s)</strong> disponivel(is)
               </p>
@@ -200,14 +200,35 @@
               <p v-if="erroDesbloqueio" class="text-red-500 text-sm mt-3">{{ erroDesbloqueio }}</p>
             </div>
 
+            <div v-if="creditosSaldo > 0" class="flex items-center gap-3 my-4">
+              <div class="flex-1 h-px bg-gray-200"></div>
+              <span class="text-xs text-gray-400">ou</span>
+              <div class="flex-1 h-px bg-gray-200"></div>
+            </div>
+
+            <!-- Opcao 2: Comprar avulso (R$2) -->
+            <div class="mb-4 bg-cyan-50 border border-cyan-200 rounded-xl p-5">
+              <p class="text-sm font-bold text-cyan-800 mb-1">So quero esta receita</p>
+              <p class="text-xs text-cyan-600 mb-4">
+                Desbloqueie apenas esta receita por R$2,00 — acesso permanente, sem assinatura.
+              </p>
+              <router-link
+                :to="`/checkout?plano=avulso`"
+                class="block w-full text-center bg-gradient-to-r from-cyan-500 to-blue-600 text-white py-3 rounded-lg hover:opacity-90 transition-opacity font-bold"
+              >
+                Desbloquear por R$2,00
+              </router-link>
+            </div>
+
             <div class="flex items-center gap-3 my-4">
               <div class="flex-1 h-px bg-gray-200"></div>
               <span class="text-xs text-gray-400">ou</span>
               <div class="flex-1 h-px bg-gray-200"></div>
             </div>
 
-            <p class="text-gray-500 text-sm mb-1">Escolha um plano para desbloquear mais receitas.</p>
-            <p class="text-xs text-gray-400 mb-4">A partir de R$2,00 por receita</p>
+            <!-- Opcao 3: Ver planos -->
+            <p class="text-gray-500 text-sm mb-1">Precisa de mais receitas? Escolha um plano.</p>
+            <p class="text-xs text-gray-400 mb-4">20 receitas por R$9,90 ou 100 receitas por R$19,90</p>
             <router-link
               to="/planos"
               class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors inline-block font-semibold"
@@ -215,7 +236,7 @@
               Ver planos e precos
             </router-link>
 
-            <div v-if="creditosSaldo === 0" class="mt-4">
+            <div class="mt-4">
               <p class="text-xs text-gray-400">
                 Ou
                 <router-link to="/contribuir" class="text-purple-600 hover:underline font-medium">
